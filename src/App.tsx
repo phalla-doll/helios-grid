@@ -1,23 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Moon, Pause, Play, Sun } from 'lucide-react';
+import { CycleController } from './components/CycleController';
 import { EnergyCard } from './components/EnergyCard';
 import { EnergyPlannerModal, PlannerKind } from './components/EnergyPlannerModal';
 import { SolarHouseScene } from './components/scenes/SolarHouseScene';
 import { WindHillScene } from './components/scenes/WindHillScene';
 import { DepotTruckScene } from './components/scenes/DepotTruckScene';
-import { clamp, lerpHex, lerpRgba, smoothstep } from './utils/color';
+import { clamp, lerpHex, lerpHex3, lerpRgba, smoothstep } from './utils/color';
+
+function easeInOutCubic(x: number): number {
+  const k = clamp(x, 0, 1);
+  return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+}
 
 function computeEnergyState(hourRaw: number) {
   const hour = ((hourRaw % 24) + 24) % 24;
 
   // 0 = crisp day, 1 = deep blue/purple night
   let nightProgress = 0;
-  if (hour >= 17.2 && hour < 20.2) {
-    nightProgress = smoothstep(17.2, 20.2, hour);
-  } else if (hour >= 20.2 || hour < 5.0) {
+  if (hour >= 17.0 && hour < 20.4) {
+    nightProgress = smoothstep(17.0, 20.4, hour);
+  } else if (hour >= 20.4 || hour < 4.8) {
     nightProgress = 1;
-  } else if (hour >= 5.0 && hour < 7.8) {
-    nightProgress = 1 - smoothstep(5.0, 7.8, hour);
+  } else if (hour >= 4.8 && hour < 8.0) {
+    nightProgress = 1 - smoothstep(4.8, 8.0, hour);
   }
 
   // Solar output: peaks cleanly at 6.4kW midday -> drops to 0.0kW at night
@@ -90,22 +95,24 @@ function computeEnergyState(hourRaw: number) {
   };
 }
 
-function formatClock(hourRaw: number): string {
-  const totalMinutes = Math.round((((hourRaw % 24) + 24) % 24) * 60) % (24 * 60);
-  const h24 = Math.floor(totalMinutes / 60);
-  const mins = totalMinutes % 60;
-  const suffix = h24 >= 12 ? 'PM' : 'AM';
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}:${mins.toString().padStart(2, '0')} ${suffix}`;
+interface HourTween {
+  startHour: number;
+  deltaHour: number;
+  startTime: number;
+  durationMs: number;
 }
 
 export default function App() {
-  // Start in bright midday (12:30 PM -> 6.4kW / 1.8MW / 18%) matching the reference opening frame
+  // Start in bright midday (12:30 PM -> 6.4kW / 1.8MW / 18%)
   const [simHour, setSimHour] = useState(12.5);
   const [isPlaying, setIsPlaying] = useState(true);
   const [activePlanner, setActivePlanner] = useState<PlannerKind>(null);
 
-  const targetHourRef = useRef<number | null>(null);
+  const simHourRef = useRef(simHour);
+  simHourRef.current = simHour;
+
+  // Cinematic ease-in-out tween when jumping to Day, Night, or clicking the horizon track
+  const tweenRef = useRef<HourTween | null>(null);
 
   useEffect(() => {
     const prefersReduced =
@@ -119,21 +126,18 @@ export default function App() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      if (targetHourRef.current !== null) {
-        const goal = targetHourRef.current;
-        setSimHour((prev) => {
-          let diff = goal - prev;
-          if (diff > 12) diff -= 24;
-          if (diff < -12) diff += 24;
-          if (Math.abs(diff) < 0.04) {
-            targetHourRef.current = null;
-            return goal;
-          }
-          const step = diff * Math.min(1, dt * 4.2);
-          return (((prev + step) % 24) + 24) % 24;
-        });
+      const activeTween = tweenRef.current;
+      if (activeTween) {
+        const elapsed = now - activeTween.startTime;
+        const rawProgress = clamp(elapsed / activeTween.durationMs, 0, 1);
+        const eased = easeInOutCubic(rawProgress);
+        const next = (((activeTween.startHour + activeTween.deltaHour * eased) % 24) + 24) % 24;
+        setSimHour(next);
+        if (rawProgress >= 1) {
+          tweenRef.current = null;
+        }
       } else if (isPlaying && !prefersReduced) {
-        // Smooth ~21-second full 24h cycle
+        // Gentle ~21.5-second full 24-hour cycle
         setSimHour((prev) => (prev + dt * 1.12) % 24);
       }
 
@@ -147,32 +151,46 @@ export default function App() {
   const state = useMemo(() => computeEnergyState(simHour), [simHour]);
   const t = state.nightProgress;
 
-  // Clean cool-ice daylight stage smoothly shifting to deep blue/purple twilight
-  const pageBg = lerpHex('#EEF2F6', '#101229', t);
-  const pageRadial = lerpRgba('#FFFFFF', 0.6, '#28235C', 0.55, t);
-  const textPrimary = lerpHex('#111827', '#F8FAFC', t);
+  // Rich three-stop Day -> Twilight -> Deep Night stage atmosphere (never muddy gray at dusk!)
+  const pageBg = lerpHex3('#EEF2F6', '#3A3E73', '#101229', t);
+  // Subtle warm twilight horizon glow peaking right at mid-dusk (t = 0.5)
+  const twilightStrength = Math.sin(t * Math.PI);
+  const pageTopGlow = lerpRgba('#FFFFFF', 0.62, '#2B2666', 0.6, t);
+  const twilightWarmGlow = `rgba(251, 146, 60, ${(twilightStrength * 0.16).toFixed(3)})`;
   const textMuted = lerpHex('#64748B', '#9CA8C7', t);
-  const controlBg = lerpHex('#FFFFFF', '#1A1E3E', t);
-  const controlBorder = lerpRgba('#0F172A', 0.07, '#94A3B8', 0.16, t);
-  const activeSegBg = lerpHex('#111827', '#FBBF24', t);
-  const activeSegText = lerpHex('#FFFFFF', '#11132A', t);
 
-  const isNightDominant = t >= 0.5;
-
-  const jumpToDay = () => {
+  const handleJumpToHour = (targetHour: number) => {
     setIsPlaying(false);
-    targetHourRef.current = 12.8;
+    const current = simHourRef.current;
+    // Shortest smooth angular path across the 24-hour cycle
+    let delta = targetHour - current;
+    if (delta > 12) delta -= 24;
+    if (delta < -12) delta += 24;
+
+    if (Math.abs(delta) < 0.05) {
+      tweenRef.current = null;
+      setSimHour(targetHour);
+      return;
+    }
+
+    const durationMs = Math.round(480 + (Math.abs(delta) / 12) * 820);
+    tweenRef.current = {
+      startHour: current,
+      deltaHour: delta,
+      startTime: performance.now(),
+      durationMs,
+    };
   };
 
-  const jumpToNight = () => {
+  const handleScrubHour = (nextHour: number) => {
+    tweenRef.current = null;
     setIsPlaying(false);
-    targetHourRef.current = 23.5;
+    setSimHour(nextHour);
   };
 
-  const handleScrub = (nextVal: number) => {
-    targetHourRef.current = null;
-    setIsPlaying(false);
-    setSimHour(nextVal);
+  const handleTogglePlay = () => {
+    tweenRef.current = null;
+    setIsPlaying((prev) => !prev);
   };
 
   return (
@@ -180,11 +198,11 @@ export default function App() {
       className="min-h-screen flex flex-col justify-center selection:bg-amber-300 selection:text-slate-950"
       style={{
         backgroundColor: pageBg,
-        backgroundImage: `radial-gradient(ellipse 75% 50% at 50% 0%, ${pageRadial}, transparent 75%)`,
+        backgroundImage: `radial-gradient(ellipse 75% 48% at 50% 0%, ${pageTopGlow}, transparent 74%), radial-gradient(ellipse 90% 45% at 50% 100%, ${twilightWarmGlow}, transparent 70%)`,
       }}
     >
       <main className="w-full max-w-[1080px] mx-auto px-5 sm:px-8 py-8 sm:py-10">
-        {/* Three Side-by-Side Portrait Energy Cards (Clean Reference Focal Composition) */}
+        {/* Three Side-by-Side Portrait Energy Cards */}
         <section
           aria-label="Renewable energy concepts"
           className="grid grid-cols-1 md:grid-cols-3 gap-5"
@@ -241,94 +259,20 @@ export default function App() {
           />
         </section>
 
-        {/* Quiet, Discreet Day / Night & 24-Hour Timeline Bar Below the Cards */}
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Bespoke Celestial Horizon Controller & Subtle Interaction Hint */}
+        <div className="mt-7 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs" style={{ color: textMuted }}>
             Move your cursor across any lawn to scatter and reform the particles.
           </p>
 
-          <div
-            className="flex items-center gap-2.5 p-1.5 rounded-2xl"
-            style={{
-              backgroundColor: controlBg,
-              border: `1px solid ${controlBorder}`,
-            }}
-          >
-            <div
-              className="flex items-center gap-0.5 p-0.5 rounded-xl"
-              style={{ backgroundColor: lerpHex('#F1F5F9', '#11142B', t) }}
-              role="group"
-              aria-label="Time of day mode"
-            >
-              <button
-                type="button"
-                onClick={jumpToDay}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                style={{
-                  backgroundColor: !isNightDominant ? activeSegBg : 'transparent',
-                  color: !isNightDominant ? activeSegText : textMuted,
-                }}
-              >
-                <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Day</span>
-              </button>
-              <button
-                type="button"
-                onClick={jumpToNight}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                style={{
-                  backgroundColor: isNightDominant ? activeSegBg : 'transparent',
-                  color: isNightDominant ? activeSegText : textMuted,
-                }}
-              >
-                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Night</span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2 px-1.5">
-              <input
-                type="range"
-                min={0}
-                max={23.95}
-                step={0.05}
-                value={state.hour}
-                onChange={(e) => handleScrub(Number(e.target.value))}
-                aria-label="Scrub time of day"
-                className="time-scrubber w-24 sm:w-28 h-1.5 rounded-full"
-                style={{
-                  color: lerpHex('#F59E0B', '#FDE047', t),
-                  backgroundColor: lerpRgba('#0F172A', 0.12, '#94A3B8', 0.25, t),
-                }}
-              />
-              <span
-                className="text-xs font-mono tabular-nums font-semibold w-[62px] text-right whitespace-nowrap shrink-0"
-                style={{ color: textPrimary }}
-              >
-                {formatClock(state.hour)}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                targetHourRef.current = null;
-                setIsPlaying((prev) => !prev);
-              }}
-              aria-label={isPlaying ? 'Pause day-to-night cycle' : 'Play day-to-night cycle'}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-xl transition-colors cursor-pointer shrink-0"
-              style={{
-                backgroundColor: lerpHex('#F1F5F9', '#252A54', t),
-                color: textPrimary,
-              }}
-            >
-              {isPlaying ? (
-                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <Play className="w-3.5 h-3.5 translate-x-[0.5px]" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+          <CycleController
+            hour={state.hour}
+            nightProgress={t}
+            isPlaying={isPlaying}
+            onJumpToHour={handleJumpToHour}
+            onScrubHour={handleScrubHour}
+            onTogglePlay={handleTogglePlay}
+          />
         </div>
       </main>
 

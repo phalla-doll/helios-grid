@@ -50,3 +50,16 @@ export function lerpRgba(
   const a = dayAlpha + (nightAlpha - dayAlpha) * k;
   return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 }
+
+export function lerpHex3(
+  dayHex: string,
+  duskHex: string,
+  nightHex: string,
+  t: number
+): string {
+  const k = clamp(t);
+  if (k <= 0.5) {
+    return lerpHex(dayHex, duskHex, k * 2);
+  }
+  return lerpHex(duskHex, nightHex, (k - 0.5) * 2);
+}

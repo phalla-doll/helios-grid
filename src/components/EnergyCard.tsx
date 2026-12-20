@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { lerpHex, lerpRgba } from '../utils/color';
+import { lerpHex, lerpHex3, lerpRgba } from '../utils/color';
 import {
   ParticleMetricCanvas,
   ParticleSceneVariant,
@@ -31,8 +31,8 @@ export const EnergyCard: React.FC<EnergyCardProps> = ({
 }) => {
   const t = nightProgress;
 
-  const cardBg = lerpHex('#FFFFFF', '#191D3B', t);
-  const cardBorder = lerpRgba('#0F172A', 0.06, '#94A3B8', 0.15, t);
+  const cardBg = lerpHex3('#FFFFFF', '#262B54', '#191D3B', t);
+  const cardBorder = lerpRgba('#0F172A', 0.06, '#94A3B8', 0.16, t);
   const cardShadow =
     t < 0.5
       ? `0 8px 26px -12px rgba(15, 23, 42, ${(0.07 * (1 - t * 0.4)).toFixed(3)})`
