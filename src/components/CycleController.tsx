@@ -1,6 +1,43 @@
 import React, { useRef, useState } from 'react';
-import { Moon, Pause, Play, Sun } from 'lucide-react';
 import { clamp, lerpHex, lerpHex3, lerpRgba } from '../utils/color';
+
+const SolidPlayIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({
+  className,
+  style,
+}) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+    <path d="M6.75 4.82c0-1.18 1.28-1.92 2.3-1.33l11.2 6.5a1.54 1.54 0 0 1 0 2.66l-11.2 6.5c-1.02.59-2.3-.15-2.3-1.33V4.82Z" />
+  </svg>
+);
+
+const SolidPauseIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({
+  className,
+  style,
+}) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+    <rect x="5.5" y="4" width="4.75" height="16" rx="1.6" />
+    <rect x="13.75" y="4" width="4.75" height="16" rx="1.6" />
+  </svg>
+);
+
+const SolidSunIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({
+  className,
+  style,
+}) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+    <circle cx="12" cy="12" r="5.2" />
+    <path d="M12 1.75a1.1 1.1 0 0 1 1.1 1.1v1.8a1.1 1.1 0 1 1-2.2 0v-1.8A1.1 1.1 0 0 1 12 1.75Zm0 16.5a1.1 1.1 0 0 1 1.1 1.1v1.8a1.1 1.1 0 1 1-2.2 0v-1.8a1.1 1.1 0 0 1 1.1-1.1ZM4.75 4.75a1.1 1.1 0 0 1 1.56 0l1.27 1.27a1.1 1.1 0 1 1-1.56 1.56L4.75 6.31a1.1 1.1 0 0 1 0-1.56Zm11.67 11.67a1.1 1.1 0 0 1 1.56 0l1.27 1.27a1.1 1.1 0 1 1-1.56 1.56l-1.27-1.27a1.1 1.1 0 0 1 0-1.56ZM1.75 12a1.1 1.1 0 0 1 1.1-1.1h1.8a1.1 1.1 0 1 1 0 2.2h-1.8A1.1 1.1 0 0 1 1.75 12Zm16.5 0a1.1 1.1 0 0 1 1.1-1.1h1.8a1.1 1.1 0 1 1 0 2.2h-1.8a1.1 1.1 0 0 1-1.1-1.1ZM6.02 16.42a1.1 1.1 0 0 1 1.56 1.56l-1.27 1.27a1.1 1.1 0 0 1-1.56-1.56l1.27-1.27Zm11.67-11.67a1.1 1.1 0 0 1 1.56 1.56l-1.27 1.27a1.1 1.1 0 1 1-1.56-1.56l1.27-1.27Z" />
+  </svg>
+);
+
+const SolidMoonIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({
+  className,
+  style,
+}) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+    <path d="M20.35 14.95a.9.9 0 0 0-1.08-.18 7.5 7.5 0 0 1-9.98-9.98.9.9 0 0 0-1.18-1.21A9.4 9.4 0 1 0 20.53 16.1a.9.9 0 0 0-.18-1.15Z" />
+  </svg>
+);
 
 interface CycleControllerProps {
   hour: number;
@@ -178,21 +215,19 @@ export const CycleController: React.FC<CycleControllerProps> = ({
         </svg>
 
         <span className="relative flex items-center justify-center w-3.5 h-3.5">
-          <Pause
+          <SolidPauseIcon
             className="absolute w-3.5 h-3.5 transition-all duration-200 ease-out"
             style={{
               opacity: isPlaying ? 1 : 0,
               transform: isPlaying ? 'scale(1)' : 'scale(0.65)',
             }}
-            aria-hidden="true"
           />
-          <Play
+          <SolidPlayIcon
             className="absolute w-3.5 h-3.5 translate-x-[0.5px] transition-all duration-200 ease-out"
             style={{
               opacity: isPlaying ? 0 : 1,
               transform: isPlaying ? 'scale(0.65)' : 'scale(1)',
             }}
-            aria-hidden="true"
           />
         </span>
       </button>
@@ -281,22 +316,20 @@ export const CycleController: React.FC<CycleControllerProps> = ({
                 : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
-            {/* Morphing Sun <-> Moon icon inside the celestial orb */}
-            <Sun
-              className="absolute w-3.5 h-3.5 text-amber-500"
+            {/* Morphing Solid Sun <-> Moon icon inside the celestial orb */}
+            <SolidSunIcon
+              className="absolute w-4 h-4 text-amber-500"
               style={{
                 opacity: clamp(1 - t * 1.4, 0, 1),
                 transform: `rotate(${(hour * 15).toFixed(0)}deg) scale(${(1 - t * 0.35).toFixed(2)})`,
               }}
-              aria-hidden="true"
             />
-            <Moon
+            <SolidMoonIcon
               className="absolute w-3.5 h-3.5 text-amber-300"
               style={{
                 opacity: clamp((t - 0.3) * 1.45, 0, 1),
                 transform: `rotate(${(-24 + t * 24).toFixed(0)}deg) scale(${(0.7 + t * 0.3).toFixed(2)})`,
               }}
-              aria-hidden="true"
             />
           </div>
         </div>
@@ -358,7 +391,7 @@ export const CycleController: React.FC<CycleControllerProps> = ({
             color: !isNight ? '#FFFFFF' : textMuted,
           }}
         >
-          <Sun className="w-3 h-3" aria-hidden="true" />
+          <SolidSunIcon className="w-3.5 h-3.5" />
           <span>Day</span>
         </button>
 
@@ -370,7 +403,7 @@ export const CycleController: React.FC<CycleControllerProps> = ({
             color: isNight ? '#10132B' : textMuted,
           }}
         >
-          <Moon className="w-3 h-3" aria-hidden="true" />
+          <SolidMoonIcon className="w-3 h-3" />
           <span>Night</span>
         </button>
       </div>
