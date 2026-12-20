@@ -169,7 +169,7 @@ export const CycleController: React.FC<CycleControllerProps> = ({
 
   return (
     <div
-      className="inline-flex flex-wrap sm:flex-nowrap items-center gap-3 px-2.5 py-2 rounded-[20px] select-none"
+      className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 px-2.5 py-2 rounded-[26px] sm:rounded-full select-none"
       style={{
         backgroundColor: dockBg,
         border: `1px solid ${dockBorder}`,
@@ -294,12 +294,27 @@ export const CycleController: React.FC<CycleControllerProps> = ({
             ))}
           </svg>
 
-          {/* Subtle ghost hover guide line */}
+          {/* Subtle ghost hover guide line + floating time preview */}
           {hoverPercent !== null && !isDragging && (
-            <div
-              className="pointer-events-none absolute top-1.5 bottom-1.5 w-[1.5px] rounded-full bg-white/55"
-              style={{ left: `${hoverPercent}%` }}
-            />
+            <>
+              <div
+                className="pointer-events-none absolute top-1.5 bottom-1.5 w-[1.5px] rounded-full bg-white/60"
+                style={{ left: `${hoverPercent}%` }}
+              />
+              <div
+                className="pointer-events-none absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums font-semibold whitespace-nowrap shadow-sm"
+                style={{
+                  left: `clamp(26px, ${hoverPercent}%, calc(100% - 26px))`,
+                  backgroundColor: textPrimary,
+                  color: lerpHex('#FFFFFF', '#10132B', t),
+                }}
+              >
+                {(() => {
+                  const preview = formatClock((hoverPercent / 100) * 23.95);
+                  return `${preview.time} ${preview.period}`;
+                })()}
+              </div>
+            </>
           )}
 
           {/* Sliding Celestial Sun / Moon Orb Thumb */}

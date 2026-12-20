@@ -444,6 +444,18 @@ export const SolarHouseScene: React.FC<SolarHouseSceneProps> = ({
           />
         </g>
 
+        {/* Subtle warm EV headlight glow on driveway at night */}
+        {windowGlow > 0.02 && (
+          <ellipse
+            cx={iso.pt(3.85, 0.05, 0.25)[0]}
+            cy={iso.pt(3.85, 0.05, 0.25)[1]}
+            rx={28}
+            ry={14}
+            fill="url(#solarWinGlow)"
+            opacity={windowGlow * 0.72}
+          />
+        )}
+
         {/* Charging Cable linking Wall Charger to White EV */}
         <path
           d={`M ${cStartX} ${cStartY} Q ${cMidX} ${cMidY} ${cEndX} ${cEndY}`}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, Check } from 'lucide-react';
-import { lerpHex, lerpRgba } from '../utils/color';
+import { lerpHex, lerpHex3, lerpRgba } from '../utils/color';
 
 export type PlannerKind = 'solar' | 'wind' | 'depot' | null;
 
@@ -45,8 +45,8 @@ export const EnergyPlannerModal: React.FC<EnergyPlannerModalProps> = ({
   if (!activePlanner) return null;
 
   const t = nightProgress;
-  const surfaceBg = lerpHex('#FFFFFF', '#181C3A', t);
-  const subtleBg = lerpHex('#F4F6FA', '#11142B', t);
+  const surfaceBg = lerpHex3('#FFFFFF', '#262B54', '#181C3A', t);
+  const subtleBg = lerpHex3('#F4F6FA', '#1D2245', '#11142B', t);
   const borderColor = lerpRgba('#0F172A', 0.1, '#94A3B8', 0.18, t);
   const titleColor = lerpHex('#0F172A', '#F8FAFC', t);
   const mutedColor = lerpHex('#525B6B', '#A3AEC8', t);
@@ -161,10 +161,10 @@ export const EnergyPlannerModal: React.FC<EnergyPlannerModalProps> = ({
                     setPanelCount(Number(e.target.value));
                     setSavedNotice(false);
                   }}
-                  className="time-scrubber mt-2.5 w-full h-1.5 rounded-full"
+                  className="time-scrubber mt-2.5 w-full h-2 rounded-full"
                   style={{
                     color: '#F97316',
-                    backgroundColor: borderColor,
+                    background: `linear-gradient(90deg, #F97316 ${((panelCount - 8) / 20) * 100}%, ${borderColor} ${((panelCount - 8) / 20) * 100}%)`,
                   }}
                 />
               </div>
@@ -249,10 +249,10 @@ export const EnergyPlannerModal: React.FC<EnergyPlannerModalProps> = ({
                     setWindSpeedMs(Number(e.target.value));
                     setSavedNotice(false);
                   }}
-                  className="time-scrubber mt-2.5 w-full h-1.5 rounded-full"
+                  className="time-scrubber mt-2.5 w-full h-2 rounded-full"
                   style={{
                     color: '#38BDF8',
-                    backgroundColor: borderColor,
+                    background: `linear-gradient(90deg, #38BDF8 ${((windSpeedMs - 3) / 13) * 100}%, ${borderColor} ${((windSpeedMs - 3) / 13) * 100}%)`,
                   }}
                 />
               </div>
@@ -337,10 +337,10 @@ export const EnergyPlannerModal: React.FC<EnergyPlannerModalProps> = ({
                     setTruckCount(Number(e.target.value));
                     setSavedNotice(false);
                   }}
-                  className="time-scrubber mt-2.5 w-full h-1.5 rounded-full"
+                  className="time-scrubber mt-2.5 w-full h-2 rounded-full"
                   style={{
                     color: '#3B82F6',
-                    backgroundColor: borderColor,
+                    background: `linear-gradient(90deg, #3B82F6 ${((truckCount - 2) / 18) * 100}%, ${borderColor} ${((truckCount - 2) / 18) * 100}%)`,
                   }}
                 />
               </div>

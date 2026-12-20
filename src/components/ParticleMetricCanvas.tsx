@@ -76,7 +76,7 @@ function sampleIsometricTargets(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  const fontSize = text.length >= 5 ? 76 : 84;
+  const fontSize = text.length >= 4 ? 76 : 84;
   ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
   ctx.fillText(text, offW * 0.5, offH * 0.52);
 

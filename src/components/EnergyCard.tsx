@@ -57,9 +57,9 @@ export const EnergyCard: React.FC<EnergyCardProps> = ({
 
         {/* Soft seamless melt from painterly grass into card body matching reference */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[21%]"
           style={{
-            background: `linear-gradient(to bottom, transparent 0%, ${cardBg} 96%)`,
+            background: `linear-gradient(to bottom, transparent 0%, ${lerpRgba('#FFFFFF', 0.42, '#191D3B', 0.45, t)} 52%, ${cardBg} 97%)`,
           }}
         />
 
