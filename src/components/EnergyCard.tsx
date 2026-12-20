@@ -44,7 +44,7 @@ export const EnergyCard: React.FC<EnergyCardProps> = ({
 
   return (
     <article
-      className="group flex flex-col rounded-[22px] overflow-hidden transition-transform duration-200 ease-out hover:-translate-y-0.5"
+      className="group flex flex-col rounded-[22px] overflow-hidden"
       style={{
         backgroundColor: cardBg,
         border: `1px solid ${cardBorder}`,
