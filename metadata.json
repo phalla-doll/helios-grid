@@ -1,0 +1,6 @@
+{
+  "name": "Helios Grid — Clean Energy Around the Clock",
+  "description": "Interactive isometric energy cards showcasing rooftop solar, nocturnal hillside wind, and off-peak electric fleet charging with dynamic particle metrics and day-to-night transitions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
